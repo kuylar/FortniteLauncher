@@ -2,7 +2,7 @@ Simple wrapper script around [`legendary`](https://github.com/Heroic-Games-Launc
 Steam under Linux without having to depend on Heroic as a background process.
 
 ## Tested
-
+![Lobby screenshot, with the Steam overlay visible](https://github.com/kuylar/FortniteLauncher/blob/meow/docs/screenshot.png?raw=true)
 - In-game recording
 - Steam overlay
 - Honestly those were the two things I wanted personally so there isn't anything else
@@ -12,6 +12,10 @@ Steam under Linux without having to depend on Heroic as a background process.
 - Updating the game
 
 ## Usage
+
+> [!WARNING]
+> Make sure you've set up your system for EasyAntiCheat! This project doesn't set up or check for EAC compatibility!
+> Read more at [Epic's documentation](https://www.easy.ac/support/articles#linux-setup)
 
 Install the latest release, and configure as follows:
 
