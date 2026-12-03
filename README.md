@@ -1,8 +1,14 @@
 Simple wrapper script around [`legendary`](https://github.com/Heroic-Games-Launcher/legendary) to launch Fortnite in
 Steam under Linux without having to depend on Heroic as a background process.
 
+> [!NOTE]
+> This is an independent personal project, and is not affiliated with Steam, Epic Games, Fortnite, EasyAntiCheat, or any
+> other company that it depends on.
+
 ## Tested
+
 ![Lobby screenshot, with the Steam overlay visible](https://github.com/kuylar/FortniteLauncher/blob/meow/docs/screenshot.png?raw=true)
+
 - In-game recording
 - Steam overlay
 - Honestly those were the two things I wanted personally so there isn't anything else
@@ -13,7 +19,7 @@ Steam under Linux without having to depend on Heroic as a background process.
 
 ## Usage
 
-> [!WARNING]
+> [!IMPORTANT]
 > Make sure you've set up your system for EasyAntiCheat! This project doesn't set up or check for EAC compatibility!
 > Read more at [Epic's documentation](https://www.easy.ac/support/articles#linux-setup)
 
