@@ -2,8 +2,17 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FortniteLauncher;
 
+string[] sensitiveEnvironmentVariables = ["SteamAppUser"];
+string[] sensitiveRegexes = [
+	"(-AUTH_PASSWORD=)[a-f0-9]+",
+	"(-epicuserid=)[a-f0-9]+",
+	"(-epicusername=).+?[\\s\\\"]",
+	// Doubt this one is sensitive but whatever, just in case
+	"(-obfuscationid=)[A-Za-z0-9-_]+"
+];
 LegendaryLaunchInfo? launchData = null;
 
 string? winePrefix = Environment.GetEnvironmentVariable("STEAM_COMPAT_DATA_PATH");
@@ -76,7 +85,12 @@ void CollectDebugText(string[] args, IDictionary environment, LegendaryLaunchInf
 	{
 		Dictionary<string, string> env = [];
 		foreach (DictionaryEntry entry in environment)
-			env[(string)entry.Key] = (string)entry.Value!;
+		{
+			if (sensitiveEnvironmentVariables.Contains((string)entry.Key, StringComparer.InvariantCultureIgnoreCase))
+				env[(string)entry.Key] = "[redacted]";
+			else
+				env[(string)entry.Key] = (string)entry.Value!;
+		}
 
 		sb.AppendLine("===========================");
 		sb.AppendLine("Environment:");
@@ -93,10 +107,11 @@ void CollectDebugText(string[] args, IDictionary environment, LegendaryLaunchInf
 
 	if (info != null)
 	{
+		sb.AppendLine("===========================");
 		sb.AppendLine($"Executable: {info.FileName}");
 		sb.AppendLine($"Arguments: ({info.ArgumentList.Count})");
 		foreach (string a in info.ArgumentList)
-			sb.AppendLine($"\t{a}\\");
+			sb.AppendLine($"\t{a} \\");
 	}
 
 	if (e != null)
@@ -106,8 +121,11 @@ void CollectDebugText(string[] args, IDictionary environment, LegendaryLaunchInf
 		sb.AppendLine(e.StackTrace);
 	}
 
-	Console.WriteLine(sb.ToString());
-	File.WriteAllText("/tmp/fnl.txt", sb.ToString());
+	string final = sb.ToString();
+	foreach (string pattern in sensitiveRegexes)
+		final = Regex.Replace(final, pattern, "$1[redacted]");
+	Console.WriteLine(final);
+	File.WriteAllText("/tmp/fnl.txt", final);
 }
 
 void ShowZenity(string type, string message)
