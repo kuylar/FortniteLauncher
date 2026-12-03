@@ -5,6 +5,14 @@ using System.Text.Json;
 using FortniteLauncher;
 
 LegendaryLaunchInfo? launchData = null;
+
+string? winePrefix = Environment.GetEnvironmentVariable("STEAM_COMPAT_DATA_PATH");
+if (winePrefix == null)
+{
+	ShowZenity("error", "WINEPREFIX couldn't be set. Are you launching the game from Steam?");
+	return 1;
+}
+
 try
 {
 	string legendaryPath = args[^1];
@@ -27,6 +35,7 @@ try
 		if (launchData.LaunchCommand.Length > 1)
 			fnArgs.AddRange(launchData.LaunchCommand[1..]);
 	}
+
 	fnArgs.AddRange(arguments);
 	fnArgs.Add(launchData.GameDirectory + "/" + launchData.GameExecutable);
 	fnArgs.AddRange(launchData.GameParameters);
@@ -35,8 +44,7 @@ try
 	{
 		EnvironmentVariables =
 		{
-			// TODO: Fail safely
-			{ "WINEPREFIX", Environment.GetEnvironmentVariable("STEAM_COMPAT_DATA_PATH")! + "/pfx" },
+			{ "WINEPREFIX", winePrefix + "/pfx" },
 		},
 		WorkingDirectory = launchData.WorkingDirectory,
 	};
@@ -82,4 +90,11 @@ catch (Exception e)
 	debug.AppendLine(e.StackTrace);
 	Console.WriteLine(debug.ToString());
 	File.WriteAllText("/tmp/fnl.txt", debug.ToString());
+}
+
+return 0;
+
+void ShowZenity(string type, string message)
+{
+	Process.Start(new ProcessStartInfo("zenity", [$"--{type}", "--title", "FortniteLauncher", "--text", message]));
 }
