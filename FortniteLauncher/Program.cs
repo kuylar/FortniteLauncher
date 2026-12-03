@@ -48,51 +48,67 @@ try
 		},
 		WorkingDirectory = launchData.WorkingDirectory,
 	};
-	StringBuilder debug = new();
-	debug.AppendLine("===================");
-	debug.AppendLine($"Our args: ({args.Length})");
-	foreach (string a in args)
-		debug.AppendLine($"- {a}");
-	debug.AppendLine("===================");
-	debug.AppendLine("Our environment:");
-	foreach (DictionaryEntry var in Environment.GetEnvironmentVariables())
-		debug.AppendLine($"- {var.Key}={var.Value}");
-	debug.AppendLine("===================");
-	debug.AppendLine($"Executable: {fnInfo.FileName}");
-	debug.AppendLine($"Arguments: ({fnInfo.ArgumentList.Count})");
-	foreach (string a in fnInfo.ArgumentList)
-		debug.AppendLine($"\t{a}\\");
-	Console.WriteLine(debug.ToString());
-	File.WriteAllText("/tmp/fnl.txt", debug.ToString());
+	CollectDebugText(args, Environment.GetEnvironmentVariables(), launchData, fnInfo, null);
 	Process fn = Process.Start(fnInfo)!;
 	fn.WaitForExit();
 }
 catch (Exception e)
 {
-	StringBuilder debug = new();
-	debug.AppendLine("===================");
-	debug.AppendLine($"Our args: ({args.Length})");
-	foreach (string a in args)
-		debug.AppendLine($"- {a}");
-	debug.AppendLine("===================");
-	debug.AppendLine("Our environment:");
-	foreach (DictionaryEntry var in Environment.GetEnvironmentVariables())
-		debug.AppendLine($"- {var.Key}={var.Value}");
-	debug.AppendLine("===================");
-	if (launchData != null)
-	{
-		debug.AppendLine("Launch data:");
-		debug.AppendLine(JsonSerializer.Serialize(launchData));
-		debug.AppendLine("===================");
-	}
-
-	debug.AppendLine($"Crash: {e.Message}");
-	debug.AppendLine(e.StackTrace);
-	Console.WriteLine(debug.ToString());
-	File.WriteAllText("/tmp/fnl.txt", debug.ToString());
+	CollectDebugText(args, Environment.GetEnvironmentVariables(), launchData, null, e);
 }
 
 return 0;
+
+void CollectDebugText(string[] args, IDictionary environment, LegendaryLaunchInfo? launchData,
+	ProcessStartInfo? info, Exception? e)
+{
+	StringBuilder sb = new();
+	sb.AppendLine("FortniteLauncher Debug Info");
+	if (args.Length > 0)
+	{
+		sb.AppendLine("===========================");
+		sb.AppendLine($"Arguments: ({args.Length})");
+		foreach (string a in args)
+			sb.AppendLine($"- {a}");
+	}
+
+	if (environment.Count > 0)
+	{
+		Dictionary<string, string> env = [];
+		foreach (DictionaryEntry entry in environment)
+			env[(string)entry.Key] = (string)entry.Value!;
+
+		sb.AppendLine("===========================");
+		sb.AppendLine("Environment:");
+		foreach ((string key, string value) in env.OrderBy(x => x.Key, StringComparer.InvariantCultureIgnoreCase))
+			sb.AppendLine($"- {key}={value}");
+	}
+
+	if (launchData != null)
+	{
+		sb.AppendLine("===========================");
+		sb.AppendLine("Launch data:");
+		sb.AppendLine(JsonSerializer.Serialize(launchData));
+	}
+
+	if (info != null)
+	{
+		sb.AppendLine($"Executable: {info.FileName}");
+		sb.AppendLine($"Arguments: ({info.ArgumentList.Count})");
+		foreach (string a in info.ArgumentList)
+			sb.AppendLine($"\t{a}\\");
+	}
+
+	if (e != null)
+	{
+		sb.AppendLine("===========================");
+		sb.AppendLine($"Crash: {e.Message}");
+		sb.AppendLine(e.StackTrace);
+	}
+
+	Console.WriteLine(sb.ToString());
+	File.WriteAllText("/tmp/fnl.txt", sb.ToString());
+}
 
 void ShowZenity(string type, string message)
 {
