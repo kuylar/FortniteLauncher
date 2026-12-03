@@ -4,37 +4,34 @@ using System.Text;
 using System.Text.Json;
 using FortniteLauncher;
 
+LegendaryLaunchInfo? launchData = null;
 try
 {
 	string legendaryPath = args[^1];
 	string[] arguments = args[..^1];
-	ProcessStartInfo info = new(legendaryPath,
-	[
-		"launch", "Fortnite", "--json", "--no-wine",
-		"--wrapper",
-		// TODO: Make configurable
-		"gamemoderun",
-	])
+	ProcessStartInfo info = new(legendaryPath, ["launch", "Fortnite", "--json", "--no-wine"])
 	{
-		EnvironmentVariables =
-		{
-			// TODO: Make configurable
-			{ "LEGENDARY_CONFIG_PATH", "/home/kuylar/.config/heroic/legendaryConfig/legendary" }
-		},
 		RedirectStandardOutput = true
 	};
+
 	Process p = Process.Start(info)!;
 	p.WaitForExit();
 	string output = p.StandardOutput.ReadToEnd();
-	LegendaryLaunchInfo launchData = JsonSerializer.Deserialize<LegendaryLaunchInfo>(output)!;
+	launchData = JsonSerializer.Deserialize<LegendaryLaunchInfo>(output)!;
+
 	Console.WriteLine($"====\n{output}----\n{JsonSerializer.Serialize(launchData)}\n====");
 	List<string> fnArgs = [];
-	fnArgs.AddRange(launchData.LaunchCommand[1..]);
+	if (launchData.LaunchCommand.Length > 0)
+	{
+		fnArgs.AddRange(launchData.LaunchCommand[0]);
+		if (launchData.LaunchCommand.Length > 1)
+			fnArgs.AddRange(launchData.LaunchCommand[1..]);
+	}
 	fnArgs.AddRange(arguments);
 	fnArgs.Add(launchData.GameDirectory + "/" + launchData.GameExecutable);
 	fnArgs.AddRange(launchData.GameParameters);
 	fnArgs.AddRange(launchData.EglParameters);
-	ProcessStartInfo fnInfo = new(launchData.LaunchCommand[0], fnArgs.ToArray())
+	ProcessStartInfo fnInfo = new(fnArgs[0], fnArgs[1..].ToArray())
 	{
 		EnvironmentVariables =
 		{
@@ -49,7 +46,7 @@ try
 	foreach (string a in args)
 		debug.AppendLine($"- {a}");
 	debug.AppendLine("===================");
-	debug.AppendLine($"Our environment:");
+	debug.AppendLine("Our environment:");
 	foreach (DictionaryEntry var in Environment.GetEnvironmentVariables())
 		debug.AppendLine($"- {var.Key}={var.Value}");
 	debug.AppendLine("===================");
@@ -70,10 +67,17 @@ catch (Exception e)
 	foreach (string a in args)
 		debug.AppendLine($"- {a}");
 	debug.AppendLine("===================");
-	debug.AppendLine($"Our environment:");
+	debug.AppendLine("Our environment:");
 	foreach (DictionaryEntry var in Environment.GetEnvironmentVariables())
 		debug.AppendLine($"- {var.Key}={var.Value}");
 	debug.AppendLine("===================");
+	if (launchData != null)
+	{
+		debug.AppendLine("Launch data:");
+		debug.AppendLine(JsonSerializer.Serialize(launchData));
+		debug.AppendLine("===================");
+	}
+
 	debug.AppendLine($"Crash: {e.Message}");
 	debug.AppendLine(e.StackTrace);
 	Console.WriteLine(debug.ToString());
