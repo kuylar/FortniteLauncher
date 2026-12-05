@@ -51,7 +51,8 @@ try
 		UpdateGame(legendaryPath);
 	}
 
-	launchData = GetLegendaryJson<LegendaryLaunchInfo>(legendaryPath, "launch", "Fortnite", "--json", "--no-wine");
+	launchData = GetLegendaryJson<LegendaryLaunchInfo>(legendaryPath, "launch", "Fortnite", "--json", "--no-wine",
+		"--skip-version-check"); // we check the version ourselves
 	List<string> fnArgs = [];
 	if (launchData.LaunchCommand.Length > 0)
 	{
@@ -99,7 +100,8 @@ T GetLegendaryJson<T>(string executable, params string[] args)
 void UpdateGame(string executable)
 {
 	Process zenity = Process.Start(
-		new ProcessStartInfo("zenity", ["--progress", "--title", "Updating Fortnite", "--text", "Updating game, please wait...", "--auto-kill"])
+		new ProcessStartInfo("zenity",
+			["--progress", "--title", "Updating Fortnite", "--text", "Updating game, please wait...", "--auto-kill"])
 		{
 			RedirectStandardInput = true,
 		})!;
@@ -119,7 +121,7 @@ void UpdateGame(string executable)
 			string speed = line.Split('[')[1].Split(']')[0];
 			Console.WriteLine($"Verification progress: {progress} | {line}");
 			zenity.StandardInput.WriteLine($"# Verifying game files [{speed}]");
-			zenity.StandardInput.WriteLine(progress);
+			zenity.StandardInput.WriteLine(progress == "100.00" ? "99.99" : progress);
 		}
 		else if (line.StartsWith("=> Verifying large file"))
 		{
@@ -162,7 +164,8 @@ void UpdateGame(string executable)
 			string eta = match.Groups[5].Value;
 			zenity.StandardInput.WriteLine(
 				$"# [{progressPercentage}%] Updating game ({progress}/{progressMax}) | Running for: {runningFor} | ETA: {eta}");
-			zenity.StandardInput.WriteLine(progressPercentage);
+			// Send 99% instead of 100% so the OK button doesn't show up until legendary exits
+			zenity.StandardInput.WriteLine(progressPercentage == "100.00" ? "99.99" : progressPercentage);
 		}
 		else if (line.Contains("Downloaded:") || line.Contains("Cache usage:") || line.Contains("+ Download") ||
 		         line.Contains("+ Disk"))
@@ -174,9 +177,9 @@ void UpdateGame(string executable)
 	legendary.BeginErrorReadLine();
 	legendary.BeginOutputReadLine();
 	legendary.WaitForExit();
+	zenity.StandardInput.WriteLine("# Update complete. Press OK to launch game.");
+	zenity.StandardInput.WriteLine("100");
 	zenity.WaitForExit();
-
-	throw new Exception("early exit");
 }
 
 void CollectDebugText(string[] args, IDictionary environment, LegendaryLaunchInfo? launchData,
