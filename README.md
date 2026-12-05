@@ -12,10 +12,13 @@ Steam under Linux without having to depend on Heroic as a background process.
 - In-game recording
 - Steam overlay
 - Honestly those were the two things I wanted personally so there isn't anything else
+- Updating the game
 
 ## Not tested
 
-- Updating the game
+- Installing the game
+    - Currently it's recommended to install the game first using either Heroic or `legendary`, and then set the Steam
+      shortcut.
 
 ## Usage
 
@@ -48,7 +51,7 @@ the Heroic launch command exits quickly), and personally I couldn't get the in-g
 it was 12AM as I decided to write the initial version of this and I just didn't think that would be possible. might
 rewrite as a bash script later.
 
-## Could this work on Window?
+## Could this work on Windows?
 
 Theoretically, yes, since from what I can tell, `legendary` also supports Windows. However, I do not plan to support it
 myself. If it works, good for you, if it doesn't, too bad!
