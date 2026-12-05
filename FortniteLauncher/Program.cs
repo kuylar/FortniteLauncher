@@ -34,6 +34,7 @@ try
 	if (gameInfo.Install == null)
 	{
 		// TODO: Ability to install the game
+		CollectDebugText(args, Environment.GetEnvironmentVariables(), launchData, null, null);
 		ShowZenity("error", "Game is not installed.");
 		return 1;
 	}
@@ -45,6 +46,7 @@ try
 		int resp = ShowZenity("question", "Game out of date. Update?");
 		if (resp == 1)
 		{
+			CollectDebugText(args, Environment.GetEnvironmentVariables(), launchData, null, null);
 			return 1;
 		}
 
