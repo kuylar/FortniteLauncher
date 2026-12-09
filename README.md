@@ -13,6 +13,9 @@ Steam under Linux without having to depend on Heroic as a background process.
 - Steam overlay
 - Honestly those were the two things I wanted personally so there isn't anything else
 - Updating the game
+  - > [!NOTE]
+    > If you play Save the World, you won't be able to join the Save the World lobby after an update. To fix this,
+    > prepend `FNLAUNCHER_STW_ENABLED=true` to your launch settings.
 
 ## Not tested
 

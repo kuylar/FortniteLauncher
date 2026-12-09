@@ -50,7 +50,9 @@ try
 			return 1;
 		}
 
-		UpdateGame(legendaryPath);
+		UpdateGame("Fortnite", "Fortnite", legendaryPath);
+		if (Environment.GetEnvironmentVariable("FNLAUNCHER_STW_ENABLED")?.Equals("true", StringComparison.InvariantCultureIgnoreCase) == true)
+			UpdateGame("Save the World", "aa31f9e94e844b299ca757d1d0b97a09", legendaryPath);
 	}
 
 	launchData = GetLegendaryJson<LegendaryLaunchInfo>(legendaryPath, "launch", "Fortnite", "--json", "--no-wine",
@@ -99,15 +101,15 @@ T GetLegendaryJson<T>(string executable, params string[] args)
 	return JsonSerializer.Deserialize<T>(output)!;
 }
 
-void UpdateGame(string executable)
+void UpdateGame(string appTitle, string appId, string executable)
 {
 	Process zenity = Process.Start(
 		new ProcessStartInfo("zenity",
-			["--progress", "--title", "Updating Fortnite", "--text", "Updating game, please wait...", "--auto-kill"])
+			["--progress", "--title", $"Updating {appTitle}", "--text", "Updating game, please wait...", "--auto-kill"])
 		{
 			RedirectStandardInput = true,
 		})!;
-	Process legendary = Process.Start(new ProcessStartInfo(executable, ["update", "Fortnite", "-y"])
+	Process legendary = Process.Start(new ProcessStartInfo(executable, ["update", appId, "-y"])
 	{
 		RedirectStandardInput = true,
 		RedirectStandardOutput = true,
